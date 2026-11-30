@@ -196,7 +196,7 @@ The system shall show every change of an item's status to all users within 5 sec
 *Fit criterion:* in a test with 20 simulated users, 95 of 100 status changes made at the desk appear on a second user's open catalog within 5 seconds.
 
 **R03 — Visibility of the item holder** · Type: FR · Priority: High
-The system shall show loan desk assistants and the manager the current borrower and the due date of each item on loan, and shall not show the borrower's identity to any other user.
+The system shall show loan desk assistants and the manager the current borrower and the due date of each item on loan, and shall not show the borrower's identity to other borrowers.
 *Fit criterion:* logged in as assistant or manager, the catalog shows holder and due date for an item on loan; logged in as a student, the same item shows no holder.
 
 ### 4.2 F2 — Reservations
@@ -212,16 +212,16 @@ Borrowers reserve equipment ahead of time; lecturers reserve several units for a
 #### 4.2.3 Functional Requirements
 
 **R04 — Reserve an item** · Type: FR · Priority: High
-The system shall let a borrower reserve an item for a pickup date and return date that lie within the reservation window of BR-02, and shall reject a reservation whose period overlaps a loan or a reservation of the same item.
-*Fit criterion:* a reservation 3 days ahead of an available item is accepted; one 20 days ahead is rejected (BR-02); one overlapping an existing reservation of the same item is rejected with the reason shown.
+The system shall let a borrower reserve an item for a pickup date and return date within the reservation window of BR-02 if the period overlaps no loan and no reservation of the same item; otherwise it shall reject the reservation and show the reason.
+*Fit criterion:* for an available item, a pickup 3 days ahead is accepted; a pickup 14 days ahead is accepted and 15 days ahead is rejected (BR-02); a return date beyond the borrower's loan period (BR-01) is rejected; a period overlapping an existing reservation or a loan of the same item is rejected; every rejection shows its reason.
 
 **R05 — Course reservation by a lecturer** · Type: FR · Priority: Medium
-The system shall let a lecturer reserve units of one equipment category for a named course in one reservation, up to the unit limit of BR-03, and shall make the reservation only if all requested units are available for the period; otherwise it shall report how many units are available.
-*Fit criterion:* requesting 5 units when 8 are free creates 5 reservations under one course name; requesting 5 when 3 are free creates none and reports "3 available"; a request above the limit is rejected.
+The system shall let a lecturer reserve several units of one equipment category as one course reservation under a named course, for a period within the reservation window of BR-02 and up to the unit limit of BR-03, and shall make it only if all requested units are available for the period; otherwise it shall reserve nothing and report how many units are available.
+*Fit criterion:* requesting 5 units when 8 are free creates one course reservation of 5 units under the course name; requesting 5 when 3 are free reserves nothing and reports that only 3 units are available; a request above the unit limit of BR-03 is rejected.
 
 **R06 — Release of unclaimed reservations** · Type: FR · Priority: High
-The system shall release a reservation that has not been collected within the hold time of BR-02, make the item available again, and inform the borrower.
-*Fit criterion:* 24 hours and one minute after pickup time an uncollected reservation is "released", the item is available, and the borrower has a notification; a reservation collected within the hold time is not released.
+The system shall release a reservation that has not been collected within the hold time of BR-02, make the item available again, and inform the borrower by e-mail.
+*Fit criterion:* 23 hours and 59 minutes after pickup time an uncollected reservation is still active; 24 hours and one minute after pickup time it is "released", the item is available and the borrower has received an e-mail; a reservation collected within the hold time is not released.
 
 ### 4.3 F3 — Desk Check-out and Check-in
 
@@ -236,11 +236,11 @@ The loan desk records every hand-out and return in MakerLoan instead of on paper
 #### 4.3.3 Functional Requirements
 
 **R07 — Record a check-out** · Type: FR · Priority: High
-When a loan desk assistant checks out an item to a borrower, the system shall record borrower, item, check-out time and a due date determined by BR-01, unless the item is reserved by another borrower during the loan period.
-*Fit criterion:* a check-out to a student sets the due date 7 days later; to a lecturer 14 days later; for an in-makerspace-only item 17:00 the same day; an item reserved by another borrower in that period is refused with the reservation shown.
+When a loan desk assistant checks out an item to a borrower, the system shall record borrower, item, check-out time and a due date determined by BR-01, unless the item is on loan, waiting for inspection (R08) or reserved by another borrower during the loan period; in that case it shall refuse the check-out and show the reason.
+*Fit criterion:* a check-out to a student sets the due date 7 days later; to a staff member or a lecturer 14 days later; for an in-makerspace-only item 17:00 the same day; an item reserved by another borrower in that period is refused with the reservation shown; an item on loan or waiting for inspection is refused with the reason shown.
 
 **R08 — Record a check-in with condition** · Type: FR · Priority: High
-When a loan desk assistant checks in an item, the system shall record the return time and the item's condition (BR-07), and if the condition is not "good" shall mark the item unavailable until a staff member clears the inspection flag.
+When a loan desk assistant checks in an item, the system shall record the return time and the item's condition (BR-07), and if the condition is not "good" shall mark the item unavailable until a loan desk assistant or the manager clears the inspection flag.
 *Fit criterion:* a check-in as "good" makes the item available; a check-in as "damaged" or "incomplete" makes it unavailable and visible in the inspection list until cleared.
 
 **R09 — Fast desk transaction** · Type: NFR (usability/performance) · Priority: Medium
@@ -260,12 +260,12 @@ Equipment needing a safety briefing can be used only by borrowers who hold a val
 #### 4.4.3 Functional Requirements
 
 **R10 — Record a safety briefing** · Type: FR · Priority: High
-The system shall let the safety officer and the assistants designated by the safety officer record that a borrower has completed the safety briefing for an equipment category, storing the date and the recording person, and shall treat the briefing as valid for the period of BR-04.
-*Fit criterion:* the safety officer records a briefing and it appears in the borrower's record with date and recorder; a non-designated assistant cannot record one; after the validity period the briefing no longer counts.
+The system shall let a person authorised by BR-04 record that a borrower has completed the safety briefing for an equipment category, storing the date and the recording person.
+*Fit criterion:* the safety officer records a briefing and it appears in the borrower's record with date and recorder; a designated assistant can record one; a non-designated assistant cannot.
 
 **R11 — Enforce the safety briefing** · Type: FR · Priority: High
-The system shall refuse the reservation or check-out of an item of a briefing-required category (BR-04) to a borrower without a valid briefing for that category and shall tell the user the reason.
-*Fit criterion:* a student without a briefing is refused a power tool at reservation and at check-out with the message "no valid briefing for Power tools"; the same student is accepted after the briefing is recorded.
+The system shall refuse the reservation (including a course reservation, R05) or check-out of an item of a briefing-required category (BR-04) to a borrower without a valid briefing for that category and shall tell the user the reason.
+*Fit criterion:* a student without a briefing is refused a power tool and a VR headset at reservation and at check-out, with a message that names the missing briefing category; the same student is accepted for power tools after the briefing is recorded; a briefing older than the validity period of BR-04 no longer counts.
 
 **R12 — University account sign-in** · Type: C · Priority: High
 The system shall authenticate every user with the user's existing university account and shall not store or manage passwords itself.
@@ -285,14 +285,14 @@ The system warns borrowers, lists late loans and gives the manager an end-of-sem
 
 **R13 — Due and overdue notifications** · Type: FR · Priority: High
 The system shall notify the borrower by e-mail before a loan is due and when it is overdue, at the times given in BR-05.
-*Fit criterion:* a loan due on day D produces a reminder 24 hours before the due time, an overdue notice when the due time passes and further notices every 3 days until the item is returned; no notice is sent after the return.
+*Fit criterion:* a loan produces a reminder at the reminder time of BR-05, an overdue notice when its due time passes and further notices at the interval of BR-05 until the item is returned; a loan shorter than the reminder time gets no reminder; no notice is sent after the return. Test with the current values of BR-05.
 
 **R14 — Overdue list and presumed-lost flag** · Type: FR · Priority: Medium
-The system shall list every overdue loan with borrower, item and days overdue for loan desk assistants and the manager, flag a loan overdue by more than the limit of BR-06 as "presumed lost", and notify the manager.
-*Fit criterion:* a loan 3 days overdue appears in the list with "3 days"; at 15 days overdue it is flagged and the manager has a notification; a returned loan leaves the list.
+The system shall list every overdue loan with borrower, item and the number of full days overdue for loan desk assistants and the manager, flag a loan overdue by more than the limit of BR-06 as "presumed lost", and notify the manager by e-mail.
+*Fit criterion:* a loan 3 days and 5 hours overdue appears in the list with "3 days"; at 15 days overdue it is flagged and the manager has received an e-mail; a returned loan leaves the list.
 
 **R15 — Manager report and export** · Type: FR · Priority: Medium
-The system shall let the manager generate a report for a chosen period showing the number of loans per category, the share of loans returned late, the number of items returned damaged or incomplete and the items presumed lost with their finance asset numbers, and shall export the report data as a CSV file.
+The system shall let the manager generate a report on the loans checked out in a chosen period, showing the number of loans per category, the share of returned loans that were returned after their due time, the number of items returned damaged or incomplete and the items presumed lost with their finance asset numbers, and shall export the report data as a CSV file.
 *Fit criterion:* for a period with known test data the report figures equal the hand-counted figures; the CSV opens in a spreadsheet and holds the same numbers and the asset numbers.
 
 ---
@@ -320,7 +320,7 @@ Business rules are not requirements. They are the single place for the values us
 | **BR-01** | Loan period: students 7 days, staff 14 days, lecturers 14 days. Items marked "in-makerspace only" are due at 17:00 on the day of check-out. | R07 |
 | **BR-02** | Reservation window: pickup date at most 14 days ahead; return date within the borrower group's loan period (BR-01). Pickup time is 09:00 of the pickup date. Hold time: an uncollected reservation is released 24 hours after pickup time. | R04, R06 |
 | **BR-03** | A course reservation covers at most 10 units of one category. | R05 |
-| **BR-04** | Briefing-required categories: Power tools, VR headsets. A briefing is valid for 12 months and per category. Only the safety officer and assistants designated by the safety officer record briefings. | R10, R11 |
+| **BR-04** | Briefing-required categories: Power tools, VR headsets. A briefing is valid for 12 months and per category. Only the safety officer and assistants designated by the safety officer record briefings; the safety officer decides which assistants are designated (see T8). | R10, R11 |
 | **BR-05** | Notification times: a reminder 24 hours before the due time (none for loans shorter than 24 hours); an overdue notice when the loan becomes overdue and every 3 days after that. | R13 |
 | **BR-06** | A loan overdue by more than 14 days is "presumed lost". | R14 |
 | **BR-07** | Return conditions: good, damaged, incomplete. Damaged and incomplete items need inspection before further loans. | R08, R15 |
@@ -344,7 +344,7 @@ Keys are defined in Appendix E.
 | R03 | FR | F1 | High | BG1 | PR1, CX3, SH2, SH1 |
 | R04 | FR | F2 | High | BG2 | PR2, IS3, DLO3, Q2 |
 | R05 | FR | F2 | Medium | BG2 | CX4, SH3, IS3, DLO6, Q2 |
-| R06 | FR | F2 | High | BG2 | PR2, IS3, DLO3 |
+| R06 | FR | F2 | High | BG2 | PR2, IS3, DLO3, DLO9 |
 | R07 | FR | F3 | High | BG1 | PR0, PR1, CX3, IS4, DLO2, Q2 |
 | R08 | FR | F3 | High | BG1, BG3 | PR1, IS4, Q3 |
 | R09 | NFR | F3 | Medium | BG1 | CX3, SH2, IS4, DLO10 |
@@ -352,7 +352,7 @@ Keys are defined in Appendix E.
 | R11 | FR | F4 | High | BG4 | PR4, SH4, DLO5, Q4 |
 | R12 | C | F4 | High | BG4 | K1, SH7, DLO8 |
 | R13 | FR | F5 | High | BG3 | PR3, IS5, DLO4, DLO9 |
-| R14 | FR | F5 | Medium | BG3 | PR3, IS5, SH1, DLO4, Q3 |
+| R14 | FR | F5 | Medium | BG3 | PR3, IS5, SH1, DLO4, DLO9, Q3 |
 | R15 | FR | F5 | Medium | BG1, BG3 | IS6, SH1, SH5, K2, DLO7, Q6 |
 
 Check: five features, fifteen requirements, each with one feature and one type (FR 12, NFR 2, C 1). Every business goal BG1–BG4 and every in-scope item IS1–IS6 is covered by at least one requirement.
@@ -438,6 +438,7 @@ stateDiagram-v2
 | T5 | Whether course reservations by lecturers have priority over students' reservations | R05 | Prof. Hoffmann, Mr. Richter |
 | T6 | Required availability (uptime) outside opening hours and backup rules | 5.4 | University IT |
 | T7 | Real inventory size and category list | A1, R01 | Mr. Richter |
+| T8 | How the safety officer designates assistants in MakerLoan (in Release 1.0 the list of designated assistants is set up by the makerspace) | R10, BR-04 | Ms. Okafor |
 
 ## Appendix D: PDRE Compliance Check
 Method: each requirement was checked against SOLID, KISS, DRY and YAGNI and the business smells of Lecture 8 (Feature Envy, Cyclomatic Complexity, Shotgun Surgery, Dead Business, Duplicate Business, Large Business).
@@ -466,8 +467,8 @@ Method: each requirement was checked against SOLID, KISS, DRY and YAGNI and the 
 | R07 | S, DRY, O | Due date from BR-01 (no six-branch sentence, so no Cyclomatic Complexity). |
 | R08 | S, DRY | Conditions in BR-07. Repair management stays out of scope (OOS3). |
 | R09 | KISS | Measurable; one transaction type. |
-| R10 | S, I | Who may record is stated through roles. The category list is in BR-04. |
-| R11 | DRY, D | Does not repeat the rule of R10; applies BR-04 at two points with one intent: enforce eligibility. |
+| R10 | S, I, DRY | One need: record a briefing. Who may record, the categories and the validity period are in BR-04. |
+| R11 | DRY, D | Does not repeat the rule of R10; applies BR-04 (including its validity period) at reservation, course reservation and check-out with one intent: enforce eligibility. |
 | R12 | D | Names no product; the interface is in Section 3.3. |
 | R13 | DRY, KISS | Times in BR-05. |
 | R14 | S, DRY | Limit in BR-06. Does not duplicate R13 (list for staff vs notice to borrower). |
