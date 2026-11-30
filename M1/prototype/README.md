@@ -41,9 +41,9 @@ Turn on **Show requirement tags** first; each step names the tag you will see.
 | 2 | **R01** | Sign in as **Mona**. In *Catalog* search `camera`; filter by category *Power tools*, by loan type, by availability *On loan*. Each row has a status and, if on loan, an expected return date. |
 | 3 | **R03** | Mona's catalog has no holder information. Sign out, sign in as **Tarek**: *Holder* and *Due* columns appear. |
 | 4 | **R04** | As Mona click **Reserve** on *ML-0011* (Canon). Keep the default dates (tomorrow, return the day after) → accepted. Try pickup in 20 days → refused (BR-02). Try the same dates again → refused (overlap). Try a 10-day return → refused (BR-01). |
-| 5 | **R11** | As Mona reserve a *Meta Quest* (VR) → refused, "no valid safety briefing". Reserve a *Bosch Cordless Drill* → accepted (she has a briefing). |
+| 5 | **R11** | As Mona reserve a *Meta Quest* (VR) → refused, "no valid safety briefing". Reserve the *Bosch Cordless Drill* `ML-0023` → accepted (she has a briefing). Use `ML-0023`, because `ML-0022` is used in steps 9–10. |
 | 6 | **R05** | Sign in as **Prof. Hoffmann** → *Course reservation*. Reserve 2 *Electronics kits* → accepted. Ask for 11 units → refused (BR-03). Ask for 5 *Cameras* → refused: only 4 exist, nothing is reserved. |
-| 7 | **R07** | Sign in as **Tarek** → *Desk*. Check out `ML-0009` to `s1001` → due date 7 days later. Check out `ML-0011` to `l3001` → 14 days. Check out `ML-0014` (oscilloscope) → due 17:00 today. Check out `ML-0002` to `s1001` → refused, it is reserved by the lecturer in the loan period. |
+| 7 | **R07** | Sign in as **Tarek** → *Desk*. Check out `ML-0009` to `s1001` → due date 7 days later. Check out `ML-0017` (multimeter) to `l3001` → 14 days. Check out `ML-0014` (oscilloscope) → due 17:00 today. Check out `ML-0002` to `s1001` → refused, it is reserved by the lecturer in the loan period. |
 | 8 | **R09** | The timer starts when you type in the check-out form and shows **Last transaction: n s (target ≤ 60 s)** after confirmation. |
 | 9 | **R11** (desk) | Check out `ML-0022` (drill) to `s1002` (Karim) → refused, no valid briefing. |
 | 10 | **R10** | Still as Tarek → *Briefings*: record *Power tools* for Karim → accepted. Repeat the desk check-out of `ML-0022` to `s1002` → now accepted. Sign in as **Nora** → *Briefings*: recording is refused (not designated). Sign in as **Ms. Okafor**: she can record. |
@@ -61,6 +61,8 @@ Every scenario above was also run in a headless browser (70 checks, all passing)
 - Sign-in, e-mail and the finance export are **simulated** (R12, R13, Section 3.3 of the SRS describe the real interfaces).
 - Data lives in the browser only; there is no server, so "real-time" works between tabs of one browser.
 - 28 seeded items stand in for the ~300 of the real inventory (SRS assumption A1).
+- A disabled university account (R12) cannot be shown, because sign-in is simulated.
+- The assistants designated for briefings are fixed in the demo data (SRS Appendix C, T8).
 - Features outside the five (loan limits, overdue blocking, fines) are intentionally absent (SRS Appendix C).
 
 ## Files
